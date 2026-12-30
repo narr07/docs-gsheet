@@ -32,12 +32,21 @@ const { data: files } = useLazyAsyncData(
   { server: false, watch: [locale] }
 )
 
+const route = useRoute()
+const siteUrl = 'https://nuxtgsheet.permadi.dev'
+// Cloudflare Pages redirects URLs without a trailing slash, so canonical and hreflang must have one
+const pageUrl = (code: string) => `${siteUrl}/${code}${route.path.replace(/^\/(en|id)(?=\/|$)/, '').replace(/\/$/, '')}/`
+
 useHead({
   meta: [
     { name: 'viewport', content: 'width=device-width, initial-scale=1' }
   ],
   link: [
-    { rel: 'icon', href: '/favicon.ico' }
+    { rel: 'icon', href: '/favicon.ico' },
+    { rel: 'canonical', href: () => pageUrl(locale.value) },
+    { rel: 'alternate', hreflang: 'en', href: () => pageUrl('en') },
+    { rel: 'alternate', hreflang: 'id', href: () => pageUrl('id') },
+    { rel: 'alternate', hreflang: 'x-default', href: () => pageUrl('en') }
   ],
   htmlAttrs: {
     lang: locale
