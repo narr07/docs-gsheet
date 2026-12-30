@@ -1,5 +1,3 @@
-import { queryCollection } from '@nuxt/content/server'
-
 export default defineMcpTool({
   description: `Lists all available documentation pages with their categories and basic information.
 
@@ -21,25 +19,14 @@ OUTPUT: Returns a structured list with:
 - url: Full URL for reference`,
   cache: '1h',
   handler: async () => {
-    const event = useEvent()
-    const url = getRequestURL(event)
-    const siteUrl = import.meta.dev ? `${url.protocol}//${url.hostname}:${url.port}` : url.origin
-
     try {
-      const pagesEn = await queryCollection(event, 'docs_en')
-        .select('title', 'path', 'description')
-        .all()
-      const pagesId = await queryCollection(event, 'docs_id')
-        .select('title', 'path', 'description')
-        .all()
-
-      const pages = [...pagesEn, ...pagesId]
+      const pages = await listDocs()
 
       const result = pages.map(page => ({
         title: page.title,
         path: page.path,
         description: page.description,
-        url: `${siteUrl}${page.path}`
+        url: page.url
       }))
 
       return {

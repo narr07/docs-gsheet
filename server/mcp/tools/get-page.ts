@@ -1,5 +1,4 @@
 import { z } from 'zod'
-import { queryCollection } from '@nuxt/content/server'
 
 export default defineMcpTool({
   description: `Retrieves the full content and details of a specific documentation page.
@@ -18,16 +17,8 @@ WORKFLOW: This tool returns the complete page content including title, descripti
   },
   cache: '1h',
   handler: async ({ path }) => {
-    const event = useEvent()
-    const url = getRequestURL(event)
-    const siteUrl = import.meta.dev ? `${url.protocol}//${url.hostname}:${url.port}` : url.origin
-
     try {
-      const collection = path.startsWith('/id') ? 'docs_id' : 'docs_en'
-      const page = await queryCollection(event, collection)
-        .where('path', '=', path)
-        .select('title', 'path', 'description')
-        .first()
+      const page = await getDoc(path)
 
       if (!page) {
         return {
@@ -36,16 +27,12 @@ WORKFLOW: This tool returns the complete page content including title, descripti
         }
       }
 
-      const content = await $fetch<string>(`/raw${path}.md`, {
-        baseURL: siteUrl
-      })
-
       const result = {
         title: page.title,
         path: page.path,
         description: page.description,
-        content,
-        url: `${siteUrl}${page.path}`
+        content: page.body,
+        url: page.url
       }
 
       return {

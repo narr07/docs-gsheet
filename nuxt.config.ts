@@ -45,8 +45,9 @@ export default defineNuxtConfig({
   nitro: {
     preset: 'cloudflare-pages',
     alias: {
-      'agents/mcp': path.resolve(__dirname, 'server/mcp/noop.ts')
+      'agents/mcp': path.resolve(__dirname, 'server/lib/mcp-agents.ts')
     },
+    serverAssets: [{ baseName: 'docs', dir: path.resolve(__dirname, 'content') }],
     prerender: {
       routes: ['/', '/en', '/id'],
       crawlLinks: true
@@ -57,6 +58,14 @@ export default defineNuxtConfig({
           exclude: ['/_nuxt/*', '/favicon.ico', '/build/*']
         }
       }
+    }
+  },
+
+  hooks: {
+    // Modul konten mendaftarkan alamat yang sama tetapi membaca database, yang tidak ada di Cloudflare Pages;
+    // server/routes/raw yang harus menjawab.
+    'nitro:config'(config) {
+      config.handlers = config.handlers?.filter(handler => handler.route !== '/raw/**:slug.md')
     }
   },
 
