@@ -65,7 +65,7 @@ export default defineNuxtConfig({
     // Modul konten mendaftarkan alamat yang sama tetapi membaca database, yang tidak ada di Cloudflare Pages;
     // server/routes/raw yang harus menjawab.
     'nitro:config'(config) {
-      config.handlers = config.handlers?.filter(handler => handler.route !== '/raw/**:slug.md')
+      config.handlers = config.handlers?.filter(handler => handler?.route !== '/raw/**:slug.md')
     }
   },
 
